@@ -24,7 +24,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       setError(error.message);
       return;
     }
-    router.push(redirectTo || "/");
+    router.push(redirectTo || "/dashboard");
     router.refresh();
   }
 

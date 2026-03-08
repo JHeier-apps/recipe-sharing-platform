@@ -10,7 +10,7 @@ export async function Header() {
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
-          href="/"
+          href={user ? "/dashboard" : "/"}
           className="text-xl font-bold tracking-tight text-amber-700 dark:text-amber-400"
         >
           Recipe Share
