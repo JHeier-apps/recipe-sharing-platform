@@ -16,18 +16,22 @@ export async function Header() {
           Recipe Share
         </Link>
         <nav className="flex items-center gap-4">
-          <Link
-            href="/recipes"
-            className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-          >
-            Browse
-          </Link>
-          <Link
-            href={user ? "/recipes/new" : "/login?next=/recipes/new"}
-            className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-          >
-            Add Recipe
-          </Link>
+          {user && (
+            <>
+              <Link
+                href="/recipes"
+                className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                Browse
+              </Link>
+              <Link
+                href="/recipes/new"
+                className="text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                Add Recipe
+              </Link>
+            </>
+          )}
           <AuthButtons user={user} />
         </nav>
       </div>
