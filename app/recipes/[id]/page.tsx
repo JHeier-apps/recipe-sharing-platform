@@ -10,6 +10,7 @@ export default async function RecipePage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
   const { data: recipe, error } = await supabase
     .from("recipes")
     .select("*")
@@ -18,17 +19,28 @@ export default async function RecipePage({
 
   if (error || !recipe) notFound();
 
+  const isOwner = user?.id === recipe.user_id;
   const categoryLabel =
     RECIPE_CATEGORIES.find((c) => c.value === recipe.category)?.label ?? recipe.category;
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <Link
-        href="/recipes"
-        className="mb-6 inline-flex items-center gap-1 text-sm text-zinc-600 hover:text-amber-600 dark:text-zinc-400 dark:hover:text-amber-400"
-      >
-        ← Back to recipes
-      </Link>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <Link
+          href="/recipes"
+          className="inline-flex items-center gap-1 text-sm text-zinc-600 hover:text-amber-600 dark:text-zinc-400 dark:hover:text-amber-400"
+        >
+          ← Back to recipes
+        </Link>
+        {isOwner && (
+          <Link
+            href={`/recipes/${id}/edit`}
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Edit recipe
+          </Link>
+        )}
+      </div>
       <header className="mb-8">
         <span className="text-sm font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">
           {categoryLabel}

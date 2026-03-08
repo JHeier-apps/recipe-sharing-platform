@@ -1,19 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { RECIPE_CATEGORIES } from "@/lib/constants";
-import type { RecipeCategory } from "@/supabase/types";
+import type { Recipe, RecipeCategory } from "@/supabase/types";
 
-export function RecipeForm() {
+interface RecipeFormProps {
+  recipe?: Recipe;
+}
+
+export function RecipeForm({ recipe }: RecipeFormProps) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<RecipeCategory>("other");
-  const [ingredients, setIngredients] = useState<string[]>([""]);
-  const [steps, setSteps] = useState<string[]>([""]);
-  const [imageUrl, setImageUrl] = useState("");
+  const isEdit = !!recipe;
+  const [title, setTitle] = useState(recipe?.title ?? "");
+  const [description, setDescription] = useState(recipe?.description ?? "");
+  const [category, setCategory] = useState<RecipeCategory>(recipe?.category ?? "other");
+  const [ingredients, setIngredients] = useState<string[]>(
+    recipe?.ingredients?.length ? recipe.ingredients : [""]
+  );
+  const [steps, setSteps] = useState<string[]>(
+    recipe?.steps?.length ? recipe.steps : [""]
+  );
+  const [imageUrl, setImageUrl] = useState(recipe?.image_url ?? "");
+
+  useEffect(() => {
+    if (recipe) {
+      setTitle(recipe.title);
+      setDescription(recipe.description ?? "");
+      setCategory(recipe.category);
+      setIngredients(recipe.ingredients?.length ? recipe.ingredients : [""]);
+      setSteps(recipe.steps?.length ? recipe.steps : [""]);
+      setImageUrl(recipe.image_url ?? "");
+    }
+  }, [recipe]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -74,6 +94,31 @@ export function RecipeForm() {
     if (!user) {
       setError("You must be logged in to add a recipe");
       setLoading(false);
+      return;
+    }
+
+    if (isEdit && recipe) {
+      const { error } = await supabase
+        .from("recipes")
+        .update({
+          title: title.trim(),
+          description: description.trim() || null,
+          category,
+          ingredients: cleanIngredients,
+          steps: cleanSteps,
+          image_url: imageUrl.trim() || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", recipe.id)
+        .eq("user_id", user.id);
+
+      setLoading(false);
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      router.push(`/recipes/${recipe.id}`);
+      router.refresh();
       return;
     }
 
@@ -244,7 +289,7 @@ export function RecipeForm() {
         disabled={loading}
         className="w-full rounded-lg bg-amber-600 py-3 font-medium text-white hover:bg-amber-700 disabled:opacity-50"
       >
-        {loading ? "Publishing..." : "Publish recipe"}
+        {loading ? (isEdit ? "Saving..." : "Publishing...") : (isEdit ? "Save changes" : "Publish recipe")}
       </button>
     </form>
   );
