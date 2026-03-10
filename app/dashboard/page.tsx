@@ -28,12 +28,22 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <section className="mb-12">
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Welcome back
-        </h1>
-        <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-          {user.email}
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+              Welcome back
+            </h1>
+            <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+              {user.email}
+            </p>
+          </div>
+          <Link
+            href="/profile"
+            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Edit profile
+          </Link>
+        </div>
       </section>
 
       <section className="mb-12 grid gap-6 sm:grid-cols-2">

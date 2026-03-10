@@ -10,9 +10,13 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   email TEXT,
   display_name TEXT,
   avatar_url TEXT,
+  bio TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Add bio to existing profiles tables (run if table already existed)
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS bio TEXT;
 
 -- Recipes table
 CREATE TABLE IF NOT EXISTS public.recipes (
